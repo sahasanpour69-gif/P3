@@ -26,3 +26,14 @@ These files are structural drafts, not simulated results. Run QCADesigner 2.0.3 
 5. polarization amplitude and stability.
 
 Do not merge either file into `main` unless the full comparison passes. The 104-cell reference remains the baseline.
+
+
+## Further internal bypass experiments (derived from Candidate D)
+
+These variants add one or two single-cell removals to the 100-cell port-compacted draft. They are deliberately isolated tests, not accepted optimizations:
+
+- `P3_OPT_F_Feynman_Area_Remove_240_180_99.QCA`: remove the normal cell at (240,180) in the upper input/XOR region.
+- `P3_OPT_G_RMUX1_Area_Remove_320_300_99.QCA`: remove the normal cell at (320,300) in the central selector region.
+- `P3_OPT_H_Feynman_RMUX1_Combined_98.QCA`: apply both removals.
+
+Structural checks passed for each: one connected component, 4 inputs, 4 outputs, labels A/B/C/sel/P/Q/R/G1 once each, and all 9 fixed cells retained. These checks do not prove correct QCA polarization or logic. Simulate each with QCADesigner 2.0.3 before accepting it.
