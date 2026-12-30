@@ -38,7 +38,9 @@ Removed source cell IDs and centers (nm):
 - Cell count: 89.
 - Fixed cells: all 9 of 9 retained.
 - Ports: all 4 inputs and all 4 outputs retained at the original coordinates and clock phases.
-- Phase counts: φ0=24, φ1=34, φ2=20, φ3=11.
+- Phase counts (re-read from the committed .QCA file): φ0=25, φ1=34, φ2=19, φ3=11.
+- Cell types: 72 normal, 9 fixed, 4 inputs, 4 outputs.
+- Final read-back confirmed all port labels, coordinates, and clock phases match the 104-cell reference.
 - At center-distance ≤20.1 nm, the layout is not a single component; it depends on diagonal QCA adjacency.
 - At center-distance ≤28.4 nm, the retained cells form one connected component.
 - If edges with a 180-degree clock-phase difference are excluded from the 28.4 nm connectivity graph, the remaining graph is still one component.
