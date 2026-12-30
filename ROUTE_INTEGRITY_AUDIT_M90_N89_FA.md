@@ -1,67 +1,78 @@
-# Route integrity audit — M90 and N89
+# گزارش ممیزی پیوستگی مسیر — نسخه‌های M90 و N89
 
-Date: 2026-12-31
+تاریخ: 2026-12-31
 
-## Decision
+## تصمیم
 
-Both `P3_OPT_M_DENSE_90.QCA` and `P3_OPT_N_DENSE_89.QCA` are rejected as incomplete layouts. They are not accepted design candidates and must not be used as the starting point for further compaction.
+نسخه‌های `P3_OPT_M_DENSE_90.QCA` و `P3_OPT_N_DENSE_89.QCA` مردود هستند و نباید به‌عنوان مدار بهینه یا مبنای ادامهٔ فشرده‌سازی استفاده شوند. فایل ۱۰۴ سلولی شاخهٔ `main` مرجع تغییرناپذیر باقی می‌ماند.
 
-The 104-cell file on `main` remains the immutable reference.
+## روش ممیزی و محدودیت
 
-## Audit method
+مختصات مرکز، فاز کلاک، نوع سلول و برچسب پورت‌ها مستقیماً از فایل‌های QCADesigner استخراج شد. پیوستگی با دو گراف هندسی جداگانه بررسی شد:
 
-Parsed the actual QCADesigner cell centers and clock phases from the three .QCA files. Checked the geometric nearest-neighbor graph using the native 20 nm layout pitch (center separation <=20.1 nm). This is a conservative structural continuity screen, not a QCADesigner polarization simulation and not a claim about a particular radius-of-effect setting.
+- همسایگی محوری با فاصلهٔ مرکز تا مرکز حداکثر ۲۰٫۱ نانومتر؛
+- همسایگی مورب/محوری با فاصلهٔ مرکز تا مرکز حداکثر ۲۸٫۴ نانومتر، برای اینکه مسیرهای احتمالی ۴۵ درجه از ابتدا حذف نشوند.
 
-Results:
-- Reference 104: 1 connected component across all 104 cells.
-- M90: 8 connected components; its required ports are distributed across separate components.
-- N89: 9 connected components; its required ports are distributed across separate components.
+این دو گراف فقط غربال ساختاری‌اند. فاصلهٔ ۲۸٫۲۸ نانومتر می‌تواند با تماس گوشه‌ای سلول‌ها مسیر مورب بسازد؛ بنابراین به‌تنهایی اثبات قطعی قطع یا اتصال نیست. تأیید نهایی کوپلینگ و انتشار قطبش به مدل QCA و شبیه‌سازی QCADesigner نیاز دارد. هیچ شبیه‌سازی QCADesigner برای M90 یا N89 انجام نشده است.
 
-At 28.4 nm, M90 still has 5 components and N89 still has 6 components. The earlier 65 nm single-component test was too permissive and did not establish a viable QCA wire.
+## نتایج شمارش مؤلفه‌ها
 
-## Confirmed route discontinuities
+| فایل | تعداد سلول | مؤلفه‌ها در ۲۰٫۱ nm | مؤلفه‌ها در ۲۸٫۴ nm |
+|---|---:|---:|---:|
+| مرجع main | 104 | 1 | 1 |
+| M90 | 90 | 8 | 5 |
+| N89 | 89 | 9 | 6 |
 
-### Q output / left vertical route
-Both M90 and N89 leave the Q output cell at (200,300) isolated at the 20 nm nearest-neighbor pitch. Along the former vertical Q route at x=200, the retained centers include y=180, 220, 260, and 300, producing 40 nm gaps after removal of the intermediate cells. Q is therefore not continuously connected to the logic block in either file.
+حتی با احتساب همسایگی موربِ احتمالی، M90 و N89 چندبخشی باقی می‌مانند. پس ادعای اتصال کامل آن‌ها قابل قبول نیست.
 
-### Central Feynman / RMUX1 bridge
-Both candidates leave a 63.25 nm gap between the retained cells at (280,360) and (340,340). The central logic region and the downstream right-hand region become separate components. A permissive 65 nm component check hid this cut; it did not establish adequate nearest-neighbor coupling or polarization propagation.
+## قطعی‌های مسیرِ قابل اثبات در هر دو نسخه
 
-### Upper-left branch
-Both candidates remove the (240,180) cell, leaving the fixed-cell pair at (240,140)/(240,160) separated from the upper A/B branch that starts at (260,180). The gap is 28.28 nm, so the branch is not continuous at the 20 nm grid-neighbor pitch.
+### مسیر خروجی Q
 
-### Additional N89 cut
-N89 also removes (440,280), leaving a separate two-cell fragment at (420,260)/(440,260) on the upper-right route. M90 retains this bridge cell.
+خروجی Q در (200,300) از مسیر طولی x=200 جدا مانده است. در این بخش، مرکزهای باقی‌مانده در yهای ۱۸۰، ۲۲۰، ۲۶۰ و ۳۰۰ قرار دارند؛ در نتیجه چند فاصلهٔ ۴۰ نانومتری متوالی دیده می‌شود. در گراف ۲۸٫۴ نانومتری نیز سلول خروجی Q یک مؤلفهٔ جدا باقی می‌ماند.
 
-## Port-component evidence
+### اتصال ورودی SEL به بخش مرکزی
 
-At the 20.1 nm nearest-neighbor screen:
+در هر دو نسخه، سلول برچسب‌خوردهٔ SEL در (360,320) از سلول مسیر بالادست در (360,280) فاصلهٔ ۴۰ نانومتری دارد. بنابراین ورودی SEL در گراف ۲۸٫۴ نانومتری نیز به بخش اصلی مرکزی متصل نیست.
 
-- M90:
-  - P, A, B: component 1
-  - Q: isolated component 5
-  - C, SEL, R: component 7
-  - G1: component 6
-- N89:
-  - P, A, B: component 1
-  - Q: isolated component 5
-  - C, SEL, R: component 7
-  - G1: component 6
-  - upper-right cut fragment: component 8
+### پل مرکزی به مسیر پایین‌دست
 
-This is sufficient to reject both as incomplete layouts before any logic or waveform claim is made.
+در ناحیهٔ مرکزی، بین سلول‌های (280,360) و (340,340) فاصلهٔ تقریبی ۶۳٫۲۵ نانومتر وجود دارد. این فاصله در حد مجاورت محوری یا مورب QCA نیست و جداییِ بخش‌ها را توضیح می‌دهد.
 
-## Rebuild constraints
+### مسیر بالای راست
 
-The next layout must be rebuilt from the 104-cell reference, not from M90/N89 or the older 93/98-cell drafts.
+در M90، بخش بالای راست از مسیر اصلی جداست؛ در N89 علاوه بر آن، حذف سلول (440,280) یک قطعهٔ دو‌سلولی جدا در حوالی (420,260)/(440,260) باقی گذاشته است. نزدیک‌ترین فاصله‌های میان این قطعه‌ها و مسیر مجاور ۴۰ نانومتر است.
 
-1. Keep the 104-cell file unchanged on `main`.
-2. Preserve all four inputs A, B, C, SEL and all four labelled outputs P, Q, R, G1.
-3. Do not delete a cell unless its signal route is explicitly re-routed and the new route is continuous at the actual QCA grid/coupling constraints.
-4. Preserve clock-zone progression on each signal path; no 0-to-2 or 1-to-3 phase jumps are permitted without an independently validated clocking design.
-5. Rebuild the Q path, upper-left A/B input branch, central Feynman/RMUX1 connection, and upper-right/downstream R path as continuous routes before attempting further cell-count reduction.
-6. Run QCADesigner with exactly the reference simulation settings and vector schedule. Compare all 32 input intervals, the P/Q/R/G1 waveforms, polarization margins, and the reference two-clock latency.
+## جابه‌جایی پورت‌ها نسبت به مرجع
 
-## Status
+نسخه‌های M90 و N89 چند پورت را از مختصات مرجع منتقل کرده‌اند:
 
-This report is a structural audit only. Neither M90 nor N89 has a QCADesigner validation result. No replacement under 90 cells is claimed by this commit.
+- P: از (300,140) به (280,140)
+- R: از (440,540) به (440,520)
+- C: از (300,480) به (320,480)
+
+بنابراین حتی جدا از قطعی مسیرها، این نسخه‌ها شرط حفظ محل پورت‌های مرجع را هم رعایت نمی‌کنند. برچسب و مختصات پورت‌ها باید در بازطراحی بعدی صریحاً کنترل شوند.
+
+## وضعیت پورت‌ها در غربال ۲۰٫۱ نانومتری
+
+در هر دو نسخه:
+- P، A و B در یک مؤلفه‌اند؛
+- Q در مؤلفه‌ای جدا قرار دارد؛
+- C، SEL و R در مؤلفه‌ای مشترک با یکدیگرند؛
+- G1 در مؤلفه‌ای جداست.
+
+در غربال ۲۸٫۴ نانومتری نیز Q و بخش ورودی/خروجی پایین‌دست به مؤلفه‌های جدا تعلق دارند. بنابراین پیوستگی مسیرهای لازم تأیید نمی‌شود.
+
+## قیود بازطراحی بعدی
+
+1. بازطراحی باید مستقیماً از فایل مرجع ۱۰۴ سلولی شاخهٔ `main` آغاز شود؛ M90، N89 و پیش‌نویس‌های قدیمی مبنا نیستند.
+2. چهار ورودی A، B، C، SEL و چهار خروجی P، Q، R، G1 باید حفظ شوند.
+3. محل و فاز پورت‌ها باید نسبت به مرجع حفظ شود، مگر اینکه تغییر آن به‌صورت مستقل و با توجیه عملکردی تصویب و آزموده شود.
+4. هیچ سلولی حذف نشود مگر اینکه مسیر جایگزین پیوسته، ترتیب فاز کلاک، و نقش منطقی آن مسیر بررسی شده باشد.
+5. مسیرهای Q، SEL، پل مرکزی Feynman/RMUX1، مسیر C→R و مسیر G1 باید جداگانه ردیابی شوند.
+6. هدف زیر ۹۰ سلول فقط پس از تطبیق جدول درستی، بررسی برگشت‌پذیری، و شبیه‌سازی با همان تنظیمات و بردارهای ورودی مرجع پذیرفته می‌شود.
+7. شکل موج‌ها باید با شکل ۱۱ مقاله و تأخیر دو سیکلِ گزارش‌شده برای طرح برگشت‌پذیر مقایسه شوند.
+
+## نتیجه
+
+M90 و N89 از نظر ساختاری پیوستگی لازم را ندارند و نسخهٔ معتبر زیر ۹۰ سلول محسوب نمی‌شوند. مرجع ۱۰۴ سلولی در `main` دست‌نخورده باقی می‌ماند. این گزارش ممیزی هندسی است، نه گواهی شبیه‌سازی؛ هیچ ادعایی دربارهٔ صحت عملکرد یک نسخهٔ جدید مطرح نمی‌کند.
