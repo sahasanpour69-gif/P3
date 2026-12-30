@@ -1,0 +1,44 @@
+%%VECTOR TABLE%%
+# This is a vector table file.  All text beginning with a '#' and up to the
+# end of the line will be ignored.  The first vector is the list of active
+# inputs.  The inputs this vector table was constructed for are listed below
+# from Most Significant Bit to Least Significant Bit:
+# sel
+# A
+# B
+# C
+# The following vector is the active input mask.
+1111
+# Here are the vectors:
+0000
+0001
+0010
+0011
+0100
+0101
+0110
+0111
+1000
+1001
+1010
+1011
+1100
+1101
+1110
+1111
+0000
+0001
+0010
+0011
+0100
+0101
+0110
+0111
+1000
+1001
+1010
+1011
+1100
+1101
+1110
+1111
